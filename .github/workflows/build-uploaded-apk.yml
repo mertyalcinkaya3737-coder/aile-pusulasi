@@ -15,7 +15,7 @@ jobs:
       - name: Extract uploaded project
         run: |
           mkdir -p "$RUNNER_TEMP/ailepusulasi"
-          unzip -q build-input/AilePusulasi-DerlemeyeHazir-v10-v2.zip -d "$RUNNER_TEMP/ailepusulasi"
+          unzip -q build-input/AilePusulasi-ProUI-v4.zip -d "$RUNNER_TEMP/ailepusulasi"
           echo "PROJECT_DIR=$RUNNER_TEMP/ailepusulasi" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
