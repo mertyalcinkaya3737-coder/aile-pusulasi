@@ -1,0 +1,37 @@
+name: Build uploaded Aile Pusulasi APK
+on:
+  push:
+    branches: [codex/apk-build-v10]
+    paths:
+      - 'build-input/**'
+      - '.github/workflows/build-uploaded-apk.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract uploaded project
+        run: |
+          mkdir -p "$RUNNER_TEMP/ailepusulasi"
+          unzip -q build-input/AilePusulasi-DerlemeyeHazir-v10-v2.zip -d "$RUNNER_TEMP/ailepusulasi"
+          echo "PROJECT_DIR=$RUNNER_TEMP/ailepusulasi" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build debug APK
+        run: gradle --no-daemon -p "$PROJECT_DIR" assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AilePusulasi-debug-apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
